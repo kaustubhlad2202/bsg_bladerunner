@@ -1,0 +1,41 @@
+Dual_Issue_Spec:
+
+Ref for uArch upates and schedule : https://docs.google.com/document/d/1HIMG3ZrzkdJmKc3QyJswjHZ304oVDvnytBi37V018Vs/edit?usp=sharing
+
+
+Proposed updates to uArch:
+A dual issue HB front-end will support up to dual issue of instructions in certain conditions
+> If we have FP reg type inst in parallel with Int inst
+> If we hage FP reg type inst in parallel with FP load/store inst
+We do not plan on supporting dual issue for all inst types to minimize adding ports and forwarding logic
+
+Current HB front end fetches up to 4 instructions in parallel and executes them, we will be parallely grouping them to allow for maximum cases of dual issue
+
+This parallel issue will add potential hazards:
+
+Structural Hazards - we will need additional write ports in the FP RF
+Data Hazards - dependencies between the parallel issue instructions (RAW, WAR and WAW)
+
+
+
+
+Features to be added for Dual Issue:
+
+A. Parallel issue unit supporting:
+   FP (computation) and Int ops in Parallel
+   FP (computation) and FP Load in Parallel
+   FP (computation) and FP Store in Parallel
+   (We do not support FP Load/Store in parallel to avoid adding ports to the Int RF)
+
+B. Structural Hazard - Additional FP RF Wr port:
+   Since we are supporting two FP operations in parallel, we will have two RF accesses in the writeback stage
+
+C. Grouping Logic:
+   Looking at the current fetch group of 4 instructions, parallely group them to maximize dual-issue cases
+
+D. Data Hazard Detection and Forwarding Logic:
+   Within the same issue-group, check RAW, WAR and WAW hazards and resolve them.
+   A fix would be to identify these hazards during the issue grouping stage and group them into separate groups, to allow for existent hardware to deal with these hazards.
+
+
+   
